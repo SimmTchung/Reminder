@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f7f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Reminders">
+<title>Reminders</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface2: #f0f0ed;
+  --border: #e4e4e0;
+  --border2: #d0d0ca;
+  --ink: #1c1c1a;
+  --ink2: #4a4a46;
+  --ink3: #9a9a94;
+  --accent: #2d6a4f;
+  --accent-light: #d8ede3;
+  --red: #c0392b;
+  --red-light: #fdecea;
+  --amber: #d4820a;
+  --amber-light: #fef3e2;
+  --blue: #1a5276;
+  --blue-light: #d6eaf8;
+  --shadow: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --radius: 10px;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Geist Mono', 'Courier New', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+.app { max-width: 680px; margin: 0 auto; padding: 0 16px 100px; }
+
+/* HEADER */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 28px 0 20px;
+  border-bottom: 1px solid var(--border2);
+  margin-bottom: 24px;
+}
+.app-title { font-family: var(--font-serif); font-size: 2rem; font-weight: 400; letter-spacing: -0.02em; color: var(--ink); }
+.app-date { font-size: 0.72rem; color: var(--ink3); margin-top: 3px; letter-spacing: 0.04em; }
+.header-right { display: flex; gap: 8px; align-items: center; }
+
+/* NAV */
+.nav-tabs {
+  display: flex; gap: 0; margin-bottom: 24px;
+  border: 1px solid var(--border2); border-radius: var(--radius);
+  overflow: hidden; background: var(--surface2);
+}
+.nav-tab {
+  flex: 1; padding: 10px 8px; border: none; background: transparent;
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 400;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3);
+  cursor: pointer; transition: all 0.15s; border-right: 1px solid var(--border);
+}
+.nav-tab:last-child { border-right: none; }
+.nav-tab.active { background: var(--ink); color: var(--bg); }
+.nav-tab:hover:not(.active) { background: var(--border); color: var(--ink); }
+
+/* SECTIONS */
+.section { display: none; }
+.section.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-family: var(--font-serif); font-size: 1rem; font-weight: 400;
+  color: var(--ink); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+}
+
+/* FORMS */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: span 2; }
+label {
+  font-size: 0.68rem; font-weight: 400; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--ink3);
+}
+input, select, textarea {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink);
+  transition: border-color 0.14s;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+textarea { resize: vertical; min-height: 60px; }
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 7px; border: 1px solid transparent;
+  font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.14s; white-space: nowrap;
+}
+.btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+.btn-secondary { background: transparent; color: var(--ink); border-color: var(--border2); }
+.btn-secondary:hover { background: var(--surface2); }
+.btn-danger { background: transparent; color: var(--red); border-color: var(--red); }
+.btn-danger:hover { background: var(--red-light); }
+.btn-sm { padding: 5px 10px; font-size: 0.68rem; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* REMINDER ITEMS */
+.reminder-group { margin-bottom: 24px; }
+.reminder-group-label {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ink3); margin-bottom: 10px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.reminder-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 14px; border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin-bottom: 8px;
+  transition: all 0.14s;
+  cursor: pointer;
+}
+.reminder-item:hover { border-color: var(--border2); box-shadow: var(--shadow); }
+.reminder-item.overdue { border-left: 3px solid var(--red); background: var(--red-light); }
+.reminder-item.due-today { border-left: 3px solid var(--amber); background: var(--amber-light); }
+.reminder-item.upcoming { border-left: 3px solid var(--accent); }
+.reminder-item.done { opacity: 0.45; }
+.reminder-item.done .r-title { text-decoration: line-through; }
+
+.r-left { flex-shrink: 0; margin-top: 2px; }
+.r-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--border2); background: var(--bg);
+  cursor: pointer; transition: all 0.14s; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.r-check:hover { border-color: var(--accent); }
+.r-check.checked { background: var(--accent); border-color: var(--accent); }
+.r-check.checked::after { content: '✓'; color: white; font-size: 10px; }
+
+.r-body { flex: 1; min-width: 0; }
+.r-title { font-size: 0.9rem; font-weight: 400; color: var(--ink); margin-bottom: 3px; }
+.r-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.r-date { font-size: 0.72rem; color: var(--ink3); }
+.r-date.overdue { color: var(--red); font-weight: 500; }
+.r-date.today { color: var(--amber); font-weight: 500; }
+.r-cat {
+  font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 2px 7px; border-radius: 4px;
+  background: var(--surface2); color: var(--ink3);
+}
+.r-priority { font-size: 0.62rem; padding: 2px 7px; border-radius: 4px; }
+.r-priority.urgent { background: var(--red-light); color: var(--red); }
+.r-priority.normal { background: var(--accent-light); color: var(--accent); }
+.r-priority.low { background: var(--surface2); color: var(--ink3); }
+.r-recurring { font-size: 0.68rem; color: var(--ink3); }
+.r-notes { font-size: 0.78rem; color: var(--ink3); margin-top: 4px; font-style: italic; }
+.r-age { font-size: 0.72rem; color: var(--accent); font-weight: 500; }
+
+.r-actions { display: flex; gap: 4px; flex-shrink: 0; margin-top: 2px; }
+.r-btn {
+  padding: 4px 8px; border-radius: 5px; border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 0.62rem; cursor: pointer;
+  background: transparent; color: var(--ink3); transition: all 0.12s;
+}
+.r-btn:hover { background: var(--surface2); color: var(--ink); }
+.r-btn.del:hover { background: var(--red-light); border-color: var(--red); color: var(--red); }
+.r-btn.snooze:hover { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+
+/* WARNINGS TAGS */
+.warnings-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.warning-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 5px;
+  background: var(--amber-light); border: 1px solid var(--amber);
+  font-size: 0.65rem; color: var(--amber); cursor: pointer;
+}
+.warning-tag .remove { color: var(--amber); font-weight: bold; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--ink3); }
+.empty-icon { font-size: 2rem; margin-bottom: 10px; }
+.empty-state p { font-size: 0.82rem; }
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(28,28,26,0.5); z-index: 100;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 14px;
+  border: 1px solid var(--border2); box-shadow: var(--shadow-md);
+  padding: 26px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+}
+.modal-title { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 400; margin-bottom: 20px; }
+
+/* SNOOZE OPTIONS */
+.snooze-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.snooze-opt {
+  padding: 8px 14px; border-radius: 7px; border: 1px solid var(--border2);
+  font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer;
+  background: var(--surface2); color: var(--ink2); transition: all 0.13s;
+}
+.snooze-opt:hover { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+
+/* CATEGORIES SETTINGS */
+.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.cat-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  font-size: 0.75rem; color: var(--ink2);
+}
+.cat-chip .rm { cursor: pointer; color: var(--ink3); font-size: 0.8rem; }
+.cat-chip .rm:hover { color: var(--red); }
+
+/* NOTIFICATION BADGE */
+.notif-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--red); color: white;
+  font-size: 0.62rem; font-weight: 500;
+  margin-left: 4px; vertical-align: middle;
+}
+
+/* SYNC STATUS */
+#sync-status { font-size: 0.7rem; text-align: right; margin-bottom: 8px; color: var(--ink3); min-height: 18px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink); color: var(--bg);
+  padding: 9px 20px; border-radius: 7px;
+  font-size: 0.78rem; z-index: 200;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* DIVIDER */
+hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.full { grid-column: span 1; }
+  .nav-tab { font-size: 0.62rem; padding: 8px 4px; }
+  .app-title { font-size: 1.6rem; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div>
+      <div class="app-title">Reminders</div>
+      <div class="app-date" id="header-date"></div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-secondary btn-sm" id="sync-btn" onclick="handleSync()">☁ <span id="sync-label">Sync</span></button>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add</button>
+    </div>
+  </header>
+  <div id="sync-status"></div>
+
+  <!-- NAV -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('today')">Today <span id="today-badge"></span></button>
+    <button class="nav-tab" onclick="showSection('nextweek')">Next Week</button>
+    <button class="nav-tab" onclick="showSection('upcoming')">Upcoming</button>
+    <button class="nav-tab" onclick="showSection('all')">All</button>
+    <button class="nav-tab" onclick="showSection('settings')">Settings</button>
+  </nav>
+
+  <!-- TODAY -->
+  <section class="section active" id="section-today">
+    <div id="today-content"></div>
+  </section>
+
+  <!-- UPCOMING -->
+  <section class="section" id="section-upcoming">
+    <div id="upcoming-content"></div>
+  </section>
+
+  <!-- NEXT WEEK -->
+  <section class="section" id="section-nextweek">
+    <div id="nextweek-content"></div>
+  </section>
+
+  <!-- ALL -->
+  <section class="section" id="section-all">
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="flex:1;min-width:140px">
+          <label>Search</label>
+          <input type="text" id="search-input" placeholder="Search reminders…" oninput="renderAll()">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="filter-cat" onchange="renderAll()"><option value="">All</option></select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="filter-priority" onchange="renderAll()">
+            <option value="">All</option>
+            <option value="urgent">Urgent</option>
+            <option value="normal">Normal</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="filter-status" onchange="renderAll()">
+            <option value="active">Active</option>
+            <option value="done">Completed</option>
+            <option value="">All</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="clearAllFilters()">Clear</button>
+      </div>
+    </div>
+    <div id="all-content"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="section" id="section-settings">
+    <div class="card">
+      <div class="card-title">Categories</div>
+      <div id="cats-display" class="cat-chips"></div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div class="form-group" style="flex:1">
+          <label>New Category</label>
+          <input type="text" id="new-cat" placeholder="e.g. Hobbies">
+        </div>
+        <button class="btn btn-secondary" onclick="addCategory()">Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Notifications</div>
+      <p style="font-size:0.8rem;color:var(--ink3);margin-bottom:14px">Enable browser notifications to receive reminders even when the app is not open.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="requestNotifPermission()">Enable Notifications</button>
+        <span id="notif-status" style="font-size:0.78rem;color:var(--ink3)"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Google Drive Sync</div>
+      <p style="font-size:0.8rem;color:var(--ink3);margin-bottom:14px">Sync your reminders to Google Drive so they are available on all your devices.</p>
+      <button class="btn btn-secondary" onclick="handleSync()">☁ Sync Now</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="exportJSON()">⬇ Export JSON</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">⬆ Import JSON</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)">
+        <button class="btn btn-danger" onclick="confirmClear()">🗑 Clear All</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end .app -->
+
+<!-- MODAL: ADD/EDIT REMINDER -->
+<div class="modal-overlay" id="modal-reminder">
+  <div class="modal">
+    <div class="modal-title" id="reminder-modal-title">New Reminder</div>
+    <input type="hidden" id="r-id">
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Title *</label>
+        <input type="text" id="r-title" placeholder="What do you need to remember?">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="r-category"></select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="r-priority">
+          <option value="normal">Normal</option>
+          <option value="urgent">Urgent</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Due Date *</label>
+        <input type="date" id="r-date">
+      </div>
+      <div class="form-group">
+        <label>Time (optional)</label>
+        <input type="time" id="r-time">
+      </div>
+
+      <!-- Birthday fields -->
+      <div class="form-group full" id="birthday-fields" style="display:none">
+        <label>Birth Year (for age calculation)</label>
+        <input type="number" id="r-birth-year" placeholder="e.g. 1980" min="1900" max="2024">
+      </div>
+
+      <!-- Recurrence -->
+      <div class="form-group">
+        <label>Recurrence</label>
+        <select id="r-recurrence" onchange="toggleCustomRecurrence()">
+          <option value="none">None</option>
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+          <option value="custom">Custom interval</option>
+        </select>
+      </div>
+      <div class="form-group" id="custom-recurrence-group" style="display:none">
+        <label>Every X days</label>
+        <input type="number" id="r-custom-days" placeholder="e.g. 90" min="1">
+      </div>
+
+      <!-- Advance warnings -->
+      <div class="form-group full">
+        <label>Advance Warnings</label>
+        <select id="r-warning-select" onchange="addWarning()">
+          <option value="">— Add a warning —</option>
+          <option value="90">90 days before</option>
+          <option value="60">60 days before</option>
+          <option value="30">30 days before</option>
+          <option value="7">7 days before</option>
+          <option value="3">3 days before</option>
+          <option value="1">1 day before</option>
+        </select>
+        <div class="warnings-list" id="warnings-list"></div>
+      </div>
+
+      <div class="form-group full">
+        <label>Notes</label>
+        <textarea id="r-notes" placeholder="Any additional context…"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-reminder')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReminder()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SNOOZE -->
+<div class="modal-overlay" id="modal-snooze">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-title">Snooze Reminder</div>
+    <p style="font-size:0.82rem;color:var(--ink3);margin-bottom:16px" id="snooze-title-label"></p>
+    <div class="snooze-options">
+      <div class="snooze-opt" onclick="doSnooze(1)">1 day</div>
+      <div class="snooze-opt" onclick="doSnooze(3)">3 days</div>
+      <div class="snooze-opt" onclick="doSnooze(7)">1 week</div>
+      <div class="snooze-opt" onclick="doSnooze(14)">2 weeks</div>
+      <div class="snooze-opt" onclick="doSnooze(30)">1 month</div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-snooze')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  GOOGLE DRIVE SYNC STATE — declared first
+// ══════════════════════════════════════════════════════
+let gAccessToken = null;
+let gDriveFileId = null;
+
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+const STORAGE_KEY = 'mizan_reminders_v1';
+const GDRIVE_CLIENT_ID = '707317915142-st4eenhnfnrcss4u3590ukmp6pm6df3d.apps.googleusercontent.com';
+const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const GDRIVE_FILE_NAME = 'mizan_reminders.json';
+
+const DEFAULT_CATEGORIES = [
+  'Payments & Bills','Loan Repayments','Tax & Accounting','Insurance Renewals',
+  'Subscriptions','Investments',
+  'Passport & Visas','ID & Licences','Contracts & Agreements','Property & Leasing',
+  'Medical Appointments','Medications','Fitness & Wellness',
+  'Family','Birthdays','Education','Social & Events','Travel & Bookings',
+  'Meetings & Calls','Deliverables & Deadlines','Follow-ups','Networking',
+  'Occasional','Other'
+];
+
+function defaultData() {
+  return { reminders: [], categories: [...DEFAULT_CATEGORIES] };
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultData();
+    return JSON.parse(raw);
+  } catch(e) { return defaultData(); }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+  if (gAccessToken && gDriveFileId) {
+    updateDriveFile().catch(() => {});
+  }
+}
+
+let DB = loadData();
+DEFAULT_CATEGORIES.forEach(c => { if (!DB.categories.includes(c)) DB.categories.push(c); });
+if (!DB.reminders) DB.reminders = [];
+saveData();
+
+// ══════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function fmtDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function daysDiff(dateStr) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const d = new Date(dateStr + 'T00:00:00');
+  return Math.round((d - now) / 86400000);
+}
+
+function addDaysToDate(dateStr, days) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+function nextRecurrenceDate(reminder) {
+  const base = reminder.date;
+  switch(reminder.recurrence) {
+    case 'daily': return addDaysToDate(base, 1);
+    case 'weekly': return addDaysToDate(base, 7);
+    case 'monthly': {
+      const d = new Date(base + 'T00:00:00');
+      d.setMonth(d.getMonth() + 1);
+      return d.toISOString().split('T')[0];
+    }
+    case 'yearly': {
+      const d = new Date(base + 'T00:00:00');
+      d.setFullYear(d.getFullYear() + 1);
+      return d.toISOString().split('T')[0];
+    }
+    case 'custom': return addDaysToDate(base, parseInt(reminder.customDays) || 30);
+    default: return null;
+  }
+}
+
+function getReminderStatus(r) {
+  if (r.done) return 'done';
+  const diff = daysDiff(r.date);
+  if (diff < 0) return 'overdue';
+  if (diff === 0) return 'today';
+  return 'upcoming';
+}
+
+function calcAge(birthYear, eventDate) {
+  if (!birthYear || !eventDate) return null;
+  const eventYear = new Date(eventDate + 'T00:00:00').getFullYear();
+  return eventYear - parseInt(birthYear);
+}
+
+// ══════════════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════════════
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.querySelector(`.nav-tab[onclick="showSection('${name}')"]`).classList.add('active');
+  if (name === 'today') renderToday();
+  if (name === 'upcoming') renderUpcoming();
+  if (name === 'nextweek') renderNextWeek();
+  if (name === 'all') { populateFilterCats(); renderAll(); }
+  if (name === 'settings') renderSettings();
+}
+
+// ══════════════════════════════════════════════════════
+//  RENDER REMINDER ITEM HTML
+// ══════════════════════════════════════════════════════
+function reminderHTML(r) {
+  const status = getReminderStatus(r);
+  const diff = daysDiff(r.date);
+  let dateLabel = fmtDate(r.date);
+  let dateClass = '';
+  if (status === 'overdue') { dateLabel = `Overdue by ${Math.abs(diff)} day${Math.abs(diff)>1?'s':''}`;  dateClass = 'overdue'; }
+  else if (status === 'today') { dateLabel = r.time ? `Today at ${r.time}` : 'Today'; dateClass = 'today'; }
+  else if (diff === 1) { dateLabel = 'Tomorrow'; }
+  else if (diff <= 7) { dateLabel = `In ${diff} days`; }
+
+  const age = r.category === 'Birthdays' && r.birthYear
+    ? `<span class="r-age">Turning ${calcAge(r.birthYear, r.date)}</span>` : '';
+
+  const recLabel = r.recurrence && r.recurrence !== 'none'
+    ? `<span class="r-recurring">↻ ${r.recurrence === 'custom' ? `every ${r.customDays}d` : r.recurrence}</span>` : '';
+
+  const priorityLabel = `<span class="r-priority ${r.priority}">${r.priority}</span>`;
+
+  return `<div class="reminder-item ${status}" onclick="openEditModal('${r.id}')">
+    <div class="r-left">
+      <div class="r-check ${r.done ? 'checked' : ''}" onclick="event.stopPropagation();toggleDone('${r.id}')"></div>
+    </div>
+    <div class="r-body">
+      <div class="r-title">${r.title}</div>
+      <div class="r-meta">
+        <span class="r-date ${dateClass}">${dateLabel}</span>
+        <span class="r-cat">${r.category}</span>
+        ${priorityLabel}
+        ${age}
+        ${recLabel}
+      </div>
+      ${r.notes ? `<div class="r-notes">${r.notes}</div>` : ''}
+    </div>
+    <div class="r-actions" onclick="event.stopPropagation()">
+      <button class="r-btn snooze" onclick="openSnooze('${r.id}')">Snooze</button>
+      <button class="r-btn del" onclick="deleteReminder('${r.id}')">Del</button>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  TODAY
+// ══════════════════════════════════════════════════════
+function renderToday() {
+  const overdue = DB.reminders.filter(r => !r.done && daysDiff(r.date) < 0);
+  const todayItems = DB.reminders.filter(r => !r.done && daysDiff(r.date) === 0);
+  const el = document.getElementById('today-content');
+
+  // Update badge
+  const count = overdue.length + todayItems.length;
+  const badge = document.getElementById('today-badge');
+  badge.innerHTML = count > 0 ? `<span class="notif-badge">${count}</span>` : '';
+
+  if (overdue.length === 0 && todayItems.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">✓</div><p>All clear for today.</p></div>`;
+    return;
+  }
+
+  let html = '';
+  if (overdue.length > 0) {
+    html += `<div class="reminder-group"><div class="reminder-group-label">Overdue</div>`;
+    overdue.sort((a,b) => a.date.localeCompare(b.date)).forEach(r => html += reminderHTML(r));
+    html += `</div>`;
+  }
+  if (todayItems.length > 0) {
+    html += `<div class="reminder-group"><div class="reminder-group-label">Due Today</div>`;
+    todayItems.forEach(r => html += reminderHTML(r));
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════
+//  UPCOMING
+// ══════════════════════════════════════════════════════
+function renderUpcoming() {
+  const el = document.getElementById('upcoming-content');
+  const upcoming = DB.reminders.filter(r => !r.done && daysDiff(r.date) > 0 && daysDiff(r.date) <= 30);
+  upcoming.sort((a,b) => a.date.localeCompare(b.date));
+
+  if (upcoming.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><p>Nothing due in the next 30 days.</p></div>`;
+    return;
+  }
+
+  // Group by week
+  const weeks = { 'This week (1–7 days)': [], 'Next week (8–14 days)': [], 'Later this month (15–30 days)': [] };
+  upcoming.forEach(r => {
+    const d = daysDiff(r.date);
+    if (d <= 7) weeks['This week (1–7 days)'].push(r);
+    else if (d <= 14) weeks['Next week (8–14 days)'].push(r);
+    else weeks['Later this month (15–30 days)'].push(r);
+  });
+
+  let html = '';
+  Object.entries(weeks).forEach(([label, items]) => {
+    if (items.length === 0) return;
+    html += `<div class="reminder-group"><div class="reminder-group-label">${label}</div>`;
+    items.forEach(r => html += reminderHTML(r));
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════
+//  NEXT WEEK
+// ══════════════════════════════════════════════════════
+function renderNextWeek() {
+  const el = document.getElementById('nextweek-content');
+
+  // Calculate Monday and Sunday of next calendar week
+  const now = new Date();
+  const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon...
+  const daysUntilNextMonday = dayOfWeek === 0 ? 1 : 8 - dayOfWeek;
+  const nextMonday = new Date(now);
+  nextMonday.setDate(now.getDate() + daysUntilNextMonday);
+  nextMonday.setHours(0,0,0,0);
+  const nextSunday = new Date(nextMonday);
+  nextSunday.setDate(nextMonday.getDate() + 6);
+  nextSunday.setHours(23,59,59,999);
+
+  const nextMondayStr = nextMonday.toISOString().split('T')[0];
+  const nextSundayStr = nextSunday.toISOString().split('T')[0];
+
+  const items = DB.reminders.filter(r => {
+    if (r.done) return false;
+    return r.date >= nextMondayStr && r.date <= nextSundayStr;
+  });
+
+  items.sort((a,b) => a.date.localeCompare(b.date) || a.priority.localeCompare(b.priority));
+
+  const weekLabel = nextMonday.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) +
+    ' — ' + nextSunday.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  if (items.length === 0) {
+    el.innerHTML = `
+      <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink3);margin-bottom:16px">${weekLabel}</div>
+      <div class="empty-state"><div class="empty-icon">📅</div><p>Nothing scheduled for next week.</p></div>`;
+    return;
+  }
+
+  // Group by day of week
+  const days = {};
+  items.forEach(r => {
+    if (!days[r.date]) days[r.date] = [];
+    days[r.date].push(r);
+  });
+
+  let html = `<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink3);margin-bottom:16px">${weekLabel}</div>`;
+
+  Object.entries(days).sort((a,b) => a[0].localeCompare(b[0])).forEach(([date, dayItems]) => {
+    const dayName = new Date(date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+    html += `<div class="reminder-group">
+      <div class="reminder-group-label">${dayName}</div>`;
+    dayItems.forEach(r => html += reminderHTML(r));
+    html += `</div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════
+//  ALL
+// ══════════════════════════════════════════════════════
+function populateFilterCats() {
+  const sel = document.getElementById('filter-cat');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">All Categories</option>' +
+    DB.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+  sel.value = prev;
+}
+
+function clearAllFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-cat').value = '';
+  document.getElementById('filter-priority').value = '';
+  document.getElementById('filter-status').value = 'active';
+  renderAll();
+}
+
+function renderAll() {
+  const search = (document.getElementById('search-input').value || '').toLowerCase();
+  const cat = document.getElementById('filter-cat').value;
+  const priority = document.getElementById('filter-priority').value;
+  const status = document.getElementById('filter-status').value;
+
+  let items = DB.reminders.filter(r => {
+    if (search && !r.title.toLowerCase().includes(search) && !(r.notes||'').toLowerCase().includes(search)) return false;
+    if (cat && r.category !== cat) return false;
+    if (priority && r.priority !== priority) return false;
+    if (status === 'active' && r.done) return false;
+    if (status === 'done' && !r.done) return false;
+    return true;
+  });
+
+  items.sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return a.date.localeCompare(b.date);
+  });
+
+  const el = document.getElementById('all-content');
+  if (items.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>No reminders match the filters.</p></div>`;
+    return;
+  }
+  el.innerHTML = items.map(r => reminderHTML(r)).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  ADD / EDIT MODAL
+// ══════════════════════════════════════════════════════
+let currentWarnings = [];
+
+function openAddModal() {
+  currentWarnings = [];
+  document.getElementById('reminder-modal-title').textContent = 'New Reminder';
+  document.getElementById('r-id').value = '';
+  document.getElementById('r-title').value = '';
+  document.getElementById('r-date').value = '';
+  document.getElementById('r-time').value = '';
+  document.getElementById('r-notes').value = '';
+  document.getElementById('r-priority').value = 'normal';
+  document.getElementById('r-recurrence').value = 'none';
+  document.getElementById('r-custom-days').value = '';
+  document.getElementById('r-birth-year').value = '';
+  document.getElementById('custom-recurrence-group').style.display = 'none';
+  document.getElementById('birthday-fields').style.display = 'none';
+  populateCategorySelect();
+  renderWarningTags();
+  document.getElementById('modal-reminder').classList.add('open');
+}
+
+function openEditModal(id) {
+  const r = DB.reminders.find(x => x.id === id);
+  if (!r) return;
+  currentWarnings = [...(r.warnings || [])];
+  document.getElementById('reminder-modal-title').textContent = 'Edit Reminder';
+  document.getElementById('r-id').value = r.id;
+  document.getElementById('r-title').value = r.title;
+  document.getElementById('r-date').value = r.date;
+  document.getElementById('r-time').value = r.time || '';
+  document.getElementById('r-notes').value = r.notes || '';
+  document.getElementById('r-priority').value = r.priority || 'normal';
+  document.getElementById('r-recurrence').value = r.recurrence || 'none';
+  document.getElementById('r-custom-days').value = r.customDays || '';
+  document.getElementById('r-birth-year').value = r.birthYear || '';
+  document.getElementById('custom-recurrence-group').style.display = r.recurrence === 'custom' ? 'block' : 'none';
+  populateCategorySelect(r.category);
+  document.getElementById('birthday-fields').style.display = r.category === 'Birthdays' ? 'block' : 'none';
+  renderWarningTags();
+  document.getElementById('modal-reminder').classList.add('open');
+}
+
+function populateCategorySelect(selected) {
+  const sel = document.getElementById('r-category');
+  sel.innerHTML = DB.categories.map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
+  sel.onchange = function() {
+    document.getElementById('birthday-fields').style.display = this.value === 'Birthdays' ? 'block' : 'none';
+  };
+}
+
+function toggleCustomRecurrence() {
+  const val = document.getElementById('r-recurrence').value;
+  document.getElementById('custom-recurrence-group').style.display = val === 'custom' ? 'block' : 'none';
+}
+
+function addWarning() {
+  const sel = document.getElementById('r-warning-select');
+  const val = parseInt(sel.value);
+  if (!val) return;
+  if (!currentWarnings.includes(val)) {
+    currentWarnings.push(val);
+    currentWarnings.sort((a,b) => b - a);
+  }
+  sel.value = '';
+  renderWarningTags();
+}
+
+function removeWarning(days) {
+  currentWarnings = currentWarnings.filter(w => w !== days);
+  renderWarningTags();
+}
+
+function renderWarningTags() {
+  const el = document.getElementById('warnings-list');
+  el.innerHTML = currentWarnings.map(w =>
+    `<span class="warning-tag" onclick="removeWarning(${w})">${w} days before <span class="remove">×</span></span>`
+  ).join('');
+}
+
+function saveReminder() {
+  const title = document.getElementById('r-title').value.trim();
+  const date = document.getElementById('r-date').value;
+  if (!title) { toast('Please enter a title'); return; }
+  if (!date) { toast('Please select a date'); return; }
+
+  const id = document.getElementById('r-id').value;
+  const recurrence = document.getElementById('r-recurrence').value;
+  const category = document.getElementById('r-category').value;
+
+  const data = {
+    title,
+    date,
+    time: document.getElementById('r-time').value,
+    category,
+    priority: document.getElementById('r-priority').value,
+    recurrence,
+    customDays: recurrence === 'custom' ? parseInt(document.getElementById('r-custom-days').value) || 30 : null,
+    warnings: [...currentWarnings],
+    notes: document.getElementById('r-notes').value.trim(),
+    birthYear: category === 'Birthdays' ? document.getElementById('r-birth-year').value : null,
+    done: false
+  };
+
+  if (id) {
+    const idx = DB.reminders.findIndex(r => r.id === id);
+    if (idx > -1) { data.id = id; data.done = DB.reminders[idx].done; DB.reminders[idx] = data; }
+  } else {
+    data.id = uid();
+    DB.reminders.unshift(data);
+  }
+
+  saveData();
+  scheduleNotifications(data);
+  closeModal('modal-reminder');
+  toast(id ? 'Reminder updated ✓' : 'Reminder added ✓');
+  refreshCurrentView();
+}
+
+// ══════════════════════════════════════════════════════
+//  ACTIONS
+// ══════════════════════════════════════════════════════
+function toggleDone(id) {
+  const r = DB.reminders.find(x => x.id === id);
+  if (!r) return;
+
+  if (!r.done && r.recurrence && r.recurrence !== 'none') {
+    // Recurring — complete and create next occurrence
+    r.done = true;
+    const nextDate = nextRecurrenceDate(r);
+    if (nextDate) {
+      const next = { ...r, id: uid(), date: nextDate, done: false };
+      DB.reminders.push(next);
+      scheduleNotifications(next);
+      toast('Done ✓ — next occurrence created');
+    }
+  } else {
+    r.done = !r.done;
+    toast(r.done ? 'Marked as done ✓' : 'Marked as active');
+  }
+
+  saveData();
+  refreshCurrentView();
+}
+
+function deleteReminder(id) {
+  if (!confirm('Delete this reminder?')) return;
+  DB.reminders = DB.reminders.filter(r => r.id !== id);
+  saveData();
+  toast('Reminder deleted');
+  refreshCurrentView();
+}
+
+let snoozingId = null;
+function openSnooze(id) {
+  snoozingId = id;
+  const r = DB.reminders.find(x => x.id === id);
+  document.getElementById('snooze-title-label').textContent = r ? r.title : '';
+  document.getElementById('modal-snooze').classList.add('open');
+}
+
+function doSnooze(days) {
+  const r = DB.reminders.find(x => x.id === snoozingId);
+  if (!r) return;
+  const base = r.date < today() ? today() : r.date;
+  r.date = addDaysToDate(base, days);
+  r.done = false;
+  saveData();
+  closeModal('modal-snooze');
+  toast(`Snoozed for ${days} day${days>1?'s':''} ✓`);
+  refreshCurrentView();
+}
+
+function refreshCurrentView() {
+  const active = document.querySelector('.section.active');
+  if (!active) return;
+  const id = active.id;
+  if (id === 'section-today') renderToday();
+  else if (id === 'section-upcoming') renderUpcoming();
+  else if (id === 'section-nextweek') renderNextWeek();
+  else if (id === 'section-all') renderAll();
+  // Always update today badge
+  const overdue = DB.reminders.filter(r => !r.done && daysDiff(r.date) < 0).length;
+  const todayCount = DB.reminders.filter(r => !r.done && daysDiff(r.date) === 0).length;
+  const count = overdue + todayCount;
+  document.getElementById('today-badge').innerHTML = count > 0 ? `<span class="notif-badge">${count}</span>` : '';
+}
+
+// ══════════════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════════════
+function renderSettings() {
+  const el = document.getElementById('cats-display');
+  el.innerHTML = DB.categories.map((c, i) =>
+    `<span class="cat-chip">${c}${!DEFAULT_CATEGORIES.includes(c)
+      ? `<span class="rm" onclick="removeCategory(${i})">×</span>` : ''
+    }</span>`
+  ).join('');
+
+  const perm = Notification.permission;
+  document.getElementById('notif-status').textContent =
+    perm === 'granted' ? '✓ Enabled' :
+    perm === 'denied' ? '✗ Blocked in browser settings' : 'Not enabled yet';
+}
+
+function addCategory() {
+  const name = document.getElementById('new-cat').value.trim();
+  if (!name) { toast('Enter a name'); return; }
+  if (DB.categories.includes(name)) { toast('Already exists'); return; }
+  DB.categories.push(name);
+  document.getElementById('new-cat').value = '';
+  saveData();
+  renderSettings();
+  toast('Category added ✓');
+}
+
+function removeCategory(i) {
+  DB.categories.splice(i, 1);
+  saveData();
+  renderSettings();
+}
+
+// ══════════════════════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════════════════════
+function requestNotifPermission() {
+  if (!('Notification' in window)) { toast('Notifications not supported in this browser'); return; }
+  Notification.requestPermission().then(perm => {
+    if (perm === 'granted') {
+      toast('Notifications enabled ✓');
+      renderSettings();
+      scheduleAllNotifications();
+    } else {
+      toast('Notifications blocked');
+    }
+  });
+}
+
+function scheduleNotifications(r) {
+  if (Notification.permission !== 'granted') return;
+  if (r.done) return;
+
+  const now = new Date();
+
+  // Schedule for the due date itself
+  scheduleOne(r, r.date, r.time, `${r.title} — due today`);
+
+  // Schedule advance warnings
+  (r.warnings || []).forEach(days => {
+    const warnDate = addDaysToDate(r.date, -days);
+    scheduleOne(r, warnDate, null, `${r.title} — due in ${days} day${days>1?'s':''}`);
+  });
+}
+
+function scheduleOne(r, dateStr, timeStr, message) {
+  const now = new Date();
+  const fireDate = new Date(dateStr + 'T' + (timeStr || '08:00') + ':00');
+  const delay = fireDate - now;
+  if (delay <= 0) return; // already past
+  if (delay > 2147483647) return; // too far in future for setTimeout
+
+  setTimeout(() => {
+    if (Notification.permission === 'granted') {
+      new Notification('Reminder', {
+        body: message,
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text y="24" font-size="24">🔔</text></svg>'
+      });
+    }
+  }, delay);
+}
+
+function scheduleAllNotifications() {
+  DB.reminders.filter(r => !r.done).forEach(r => scheduleNotifications(r));
+}
+
+// ══════════════════════════════════════════════════════
+//  EXPORT / IMPORT
+// ══════════════════════════════════════════════════════
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'mizan_reminders_' + today() + '.json';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('Exported ✓');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.reminders) { toast('Invalid file format'); return; }
+      // Merge
+      const existingIds = new Set(DB.reminders.map(r => r.id));
+      let count = 0;
+      data.reminders.forEach(r => {
+        if (!existingIds.has(r.id)) { DB.reminders.push(r); count++; }
+      });
+      (data.categories || []).forEach(c => { if (!DB.categories.includes(c)) DB.categories.push(c); });
+      saveData();
+      toast(`Imported ${count} reminders ✓`);
+      refreshCurrentView();
+    } catch(err) { toast('Error reading file'); }
+  };
+  reader.readAsText(file);
+}
+
+function confirmClear() {
+  if (confirm('Delete all reminders? This cannot be undone.')) {
+    if (confirm('Are you sure?')) {
+      DB = defaultData();
+      DEFAULT_CATEGORIES.forEach(c => { if (!DB.categories.includes(c)) DB.categories.push(c); });
+      saveData();
+      toast('All data cleared');
+      refreshCurrentView();
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  GOOGLE DRIVE SYNC
+// ══════════════════════════════════════════════════════
+function setSyncStatus(msg, color) {
+  const el = document.getElementById('sync-status');
+  el.style.color = color || 'var(--ink3)';
+  el.textContent = msg || '';
+}
+
+function handleSync() {
+  if (gAccessToken) {
+    syncWithDrive();
+  } else {
+    signInWithGoogle();
+  }
+}
+
+function signInWithGoogle() {
+  if (typeof google === 'undefined' || !google.accounts) {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = () => { setSyncStatus('Ready — please click Sync again', 'var(--accent)'); };
+    document.head.appendChild(s);
+    setSyncStatus('Loading Google sign-in…', 'var(--ink3)');
+    return;
+  }
+  setSyncStatus('Opening Google sign-in…', 'var(--ink3)');
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: GDRIVE_CLIENT_ID,
+    scope: GDRIVE_SCOPE,
+    callback: (response) => {
+      if (response.error) { setSyncStatus('Sign-in failed: ' + response.error, 'var(--red)'); return; }
+      gAccessToken = response.access_token;
+      syncWithDrive();
+    }
+  });
+  client.requestAccessToken({ prompt: 'consent' });
+}
+
+async function syncWithDrive() {
+  const btn = document.getElementById('sync-btn');
+  btn.disabled = true;
+  document.getElementById('sync-label').textContent = 'Syncing…';
+  setSyncStatus('Connecting to Google Drive…', 'var(--ink3)');
+  try {
+    if (!gDriveFileId) gDriveFileId = await findDriveFile();
+    if (gDriveFileId) {
+      await loadAndMerge();
+    } else {
+      gDriveFileId = await createDriveFile();
+      setSyncStatus('✓ Saved to Google Drive · ' + nowLabel(), 'var(--accent)');
+    }
+  } catch(err) {
+    setSyncStatus('Sync error: ' + err.message, 'var(--red)');
+    if (err.message && err.message.includes('401')) { gAccessToken = null; gDriveFileId = null; }
+  } finally {
+    btn.disabled = false;
+    document.getElementById('sync-label').textContent = 'Sync';
+  }
+}
+
+async function findDriveFile() {
+  const res = await fetch(
+    `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='${GDRIVE_FILE_NAME}'&fields=files(id)`,
+    { headers: { Authorization: 'Bearer ' + gAccessToken } }
+  );
+  if (!res.ok) throw new Error('Drive search failed: ' + res.status);
+  const data = await res.json();
+  return data.files && data.files.length > 0 ? data.files[0].id : null;
+}
+
+async function loadAndMerge() {
+  setSyncStatus('Loading from Google Drive…', 'var(--ink3)');
+  const res = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${gDriveFileId}?alt=media`,
+    { headers: { Authorization: 'Bearer ' + gAccessToken } }
+  );
+  if (!res.ok) throw new Error('Drive download failed: ' + res.status);
+  const remote = await res.json();
+
+  const existingIds = new Set(DB.reminders.map(r => r.id));
+  (remote.reminders || []).forEach(r => { if (!existingIds.has(r.id)) DB.reminders.push(r); });
+  (remote.categories || []).forEach(c => { if (!DB.categories.includes(c)) DB.categories.push(c); });
+
+  DB.reminders.sort((a,b) => a.date.localeCompare(b.date));
+  saveData();
+  await updateDriveFile();
+  setSyncStatus('✓ Synced with Google Drive · ' + nowLabel(), 'var(--accent)');
+  refreshCurrentView();
+  toast('Synced ✓');
+}
+
+async function createDriveFile() {
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify({ name: GDRIVE_FILE_NAME, parents: ['appDataFolder'] })], { type: 'application/json' }));
+  form.append('file', new Blob([JSON.stringify(DB)], { type: 'application/json' }));
+  const res = await fetch(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+    { method: 'POST', headers: { Authorization: 'Bearer ' + gAccessToken }, body: form }
+  );
+  if (!res.ok) throw new Error('Drive create failed: ' + res.status);
+  const data = await res.json();
+  return data.id;
+}
+
+async function updateDriveFile() {
+  const res = await fetch(
+    `https://www.googleapis.com/upload/drive/v3/files/${gDriveFileId}?uploadType=media`,
+    { method: 'PATCH', headers: { Authorization: 'Bearer ' + gAccessToken, 'Content-Type': 'application/json' }, body: JSON.stringify(DB) }
+  );
+  if (!res.ok) throw new Error('Drive update failed: ' + res.status);
+}
+
+function nowLabel() {
+  return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Set header date
+  document.getElementById('header-date').textContent =
+    new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Render today view
+  renderToday();
+
+  // Schedule notifications for all active reminders
+  if (Notification.permission === 'granted') scheduleAllNotifications();
+
+  // Check notifications every minute for due reminders
+  setInterval(() => {
+    if (Notification.permission === 'granted') {
+      const now = today();
+      DB.reminders.filter(r => !r.done && r.date === now).forEach(r => {
+        if (r.time) {
+          const [h, m] = r.time.split(':').map(Number);
+          const nowTime = new Date();
+          if (nowTime.getHours() === h && nowTime.getMinutes() === m) {
+            new Notification('Reminder', { body: r.title });
+          }
+        }
+      });
+    }
+    refreshCurrentView();
+  }, 60000);
+});
+</script>
+<script src="https://accounts.google.com/gsi/client"></script>
+</body>
+</html>
