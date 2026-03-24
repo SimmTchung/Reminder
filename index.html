@@ -1210,7 +1210,8 @@ async function syncWithDrive() {
   document.getElementById('sync-label').textContent = 'Syncing…';
   setSyncStatus('Connecting to Google Drive…', 'var(--ink3)');
   try {
-    if (!gDriveFileId) gDriveFileId = await findDriveFile();
+    // Always search Drive for the canonical file
+    gDriveFileId = await findDriveFile();
     if (gDriveFileId) {
       await loadAndMerge();
     } else {
@@ -1219,7 +1220,10 @@ async function syncWithDrive() {
     }
   } catch(err) {
     setSyncStatus('Sync error: ' + err.message, 'var(--red)');
-    if (err.message && err.message.includes('401')) { gAccessToken = null; gDriveFileId = null; }
+    if (err.message && err.message.includes('401')) {
+      gAccessToken = null; gDriveFileId = null;
+      setSyncStatus('Session expired — please click Sync to sign in again', 'var(--amber)');
+    }
   } finally {
     btn.disabled = false;
     document.getElementById('sync-label').textContent = 'Sync';
@@ -1228,12 +1232,19 @@ async function syncWithDrive() {
 
 async function findDriveFile() {
   const res = await fetch(
-    `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='${GDRIVE_FILE_NAME}'&fields=files(id)`,
+    `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='${GDRIVE_FILE_NAME}'&fields=files(id,modifiedTime)&orderBy=modifiedTime+desc`,
     { headers: { Authorization: 'Bearer ' + gAccessToken } }
   );
   if (!res.ok) throw new Error('Drive search failed: ' + res.status);
   const data = await res.json();
-  return data.files && data.files.length > 0 ? data.files[0].id : null;
+  if (!data.files || data.files.length === 0) return null;
+  const fileId = data.files[0].id;
+  for (let i = 1; i < data.files.length; i++) {
+    await fetch(`https://www.googleapis.com/drive/v3/files/${data.files[i].id}`,
+      { method: 'DELETE', headers: { Authorization: 'Bearer ' + gAccessToken } }
+    ).catch(() => {});
+  }
+  return fileId;
 }
 
 async function loadAndMerge() {
@@ -1245,12 +1256,17 @@ async function loadAndMerge() {
   if (!res.ok) throw new Error('Drive download failed: ' + res.status);
   const remote = await res.json();
 
-  const existingIds = new Set(DB.reminders.map(r => r.id));
-  (remote.reminders || []).forEach(r => { if (!existingIds.has(r.id)) DB.reminders.push(r); });
-  (remote.categories || []).forEach(c => { if (!DB.categories.includes(c)) DB.categories.push(c); });
+  const allReminders = [...DB.reminders];
+  const localIds = new Set(DB.reminders.map(r => r.id));
+  (remote.reminders || []).forEach(r => { if (!localIds.has(r.id)) allReminders.push(r); });
 
-  DB.reminders.sort((a,b) => a.date.localeCompare(b.date));
-  saveData();
+  const allCats = [...DB.categories];
+  (remote.categories || []).forEach(c => { if (!allCats.includes(c)) allCats.push(c); });
+
+  DB.reminders = allReminders.sort((a,b) => a.date.localeCompare(b.date));
+  DB.categories = allCats;
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
   await updateDriveFile();
   setSyncStatus('✓ Synced with Google Drive · ' + nowLabel(), 'var(--accent)');
   refreshCurrentView();
@@ -1278,6 +1294,27 @@ async function updateDriveFile() {
   if (!res.ok) throw new Error('Drive update failed: ' + res.status);
 }
 
+function signInWithGoogle() {
+  if (typeof google === 'undefined' || !google.accounts) {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = () => { setSyncStatus('Ready — please click Sync again', 'var(--accent)'); };
+    document.head.appendChild(s);
+    setSyncStatus('Loading Google sign-in…', 'var(--ink3)');
+    return;
+  }
+  setSyncStatus('Opening Google sign-in…', 'var(--ink3)');
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: GDRIVE_CLIENT_ID,
+    scope: GDRIVE_SCOPE,
+    callback: (response) => {
+      if (response.error) { setSyncStatus('Sign-in failed: ' + response.error, 'var(--red)'); return; }
+      gAccessToken = response.access_token;
+      syncWithDrive();
+    }
+  });
+  client.requestAccessToken({ prompt: '' });
+}
 function nowLabel() {
   return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
